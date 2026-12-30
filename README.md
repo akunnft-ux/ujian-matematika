@@ -1,66 +1,65 @@
-# Ujian Matematika Online
+# Online Math Exam
 
-WebApp ujian matematika (HTML + JS + CSS statis) dengan backend **Supabase (Postgres)**.
-Multi-role: **Siswa**, **Guru**, **Admin**. Anti login-ganda, bank soal, upload .docx/.xlsx,
-dan edit soal inline.
+A math exam web app (static HTML + JS + CSS) with a **Supabase (Postgres)** backend.
+Multi-role: **Student**, **Teacher**, **Admin**. Anti-double-login, question bank, .docx/.xlsx upload,
+and inline question editing.
 
-## Cepat mulai (mode demo)
+## Quick Start (demo mode)
 
-1. Buka `index.html` → login dengan username/password + kode ujian (demo: `budi`/`budi123` + kode `EXM-2026-001`), lalu masukkan token ujian dari admin (demo: `TKN-DEMO`). Data siswa juga bisa dibuat di `guru.html`.
-2. Buka `guru.html` → login `guru` / `guru` → kelola bank soal, upload, buat ujian.
-3. Buka `admin.html` → login `admin` / `admin` → monitor, **aktifkan ujian & generate token**, reset login, tambah guru.
+1. Open `index.html` → log in with username/password + exam code (demo: `budi`/`budi123` + code `EXM-2026-001`), then enter the exam token from the admin (demo: `TKN-DEMO`). Student records can also be created in `guru.html`.
+2. Open `guru.html` → log in `guru` / `guru` → manage the question bank, upload, create exams.
+3. Open `admin.html` → log in `admin` / `admin` → monitor, **activate exams & generate tokens**, reset logins, add teachers.
 
-Tanpa backend (mode demo), semua data tersimpan di **localStorage browser**. Untuk
-backend nyata multi-perangkat: **Supabase** — lihat `docs/SETUP-SUPABASE.md`
-(jalankan `supabase/schema.sql` + `supabase/seed.sql`, lalu isi `js/config.js`).
+Without a backend (demo mode), all data is stored in the browser's **localStorage**. For a real multi-device backend: **Supabase** — see `docs/SETUP-SUPABASE.md` (run `supabase/schema.sql` + `supabase/seed.sql`, then fill in `js/config.js`).
 
-## Halaman
+## Pages
 
-| File | Fungsi |
+| File | Role |
 |---|---|
-| `index.html` | Siswa: login username+password+kode → konfirmasi data + token → ujian → hasil |
-| `guru.html` | Guru: bank soal, upload .docx/.xlsx, tambah/edit soal, buat ujian, lihat hasil, lihat data siswa |
-| `admin.html` | Admin: monitor live, aktifkan ujian & generate token, tab Reset Siswa (antrean permintaan reset dari siswa), tambah akun guru, lihat semua hasil & data siswa |
+| `index.html` | Student: login with username+password+exam code → verify details + token → exam → results |
+| `guru.html` | Teacher: question bank, .docx/.xlsx upload, add/edit questions, create exams, view results, view student data |
+| `admin.html` | Admin: live monitoring, activate exams & generate tokens, Student Reset tab (queue of reset requests from students), add teacher accounts, view all results & student data |
 
-## Struktur
+## Structure
 
 ```
 ujian-matematika/
 ├── index.html / guru.html / admin.html
 ├── css/style.css
 ├── js/
-│   ├── config.js        ← konfigurasi pusat + FEATURE FLAGS + backend (mock/supabase)
-│   ├── api.js           ← abstraksi backend (mock/Supabase RPC) + queue retry
-│   ├── auth.js          ← sesi lokal
-│   ├── soal-render.js   ← render blok (teks/LaTeX/gambar) via KaTeX
-│   ├── block-editor.js  ← editor blok reuse (tambah & edit soal)
-│   ├── docx-parser.js   ← .docx → soal (OMML→LaTeX, JSZip)
-│   └── xlsx-parser.js   ← .xlsx → data siswa (SheetJS)
+│   ├── config.js        ← central config + FEATURE FLAGS + backend (mock/supabase)
+│   ├── api.js           ← backend abstraction (mock/Supabase RPC) + retry queue
+│   ├── auth.js          ← local session
+│   ├── soal-render.js   ← renders blocks (text/LaTeX/image) via KaTeX
+│   ├── block-editor.js  ← reusable block editor (add & edit questions)
+│   ├── docx-parser.js   ← .docx → questions (OMML→LaTeX, JSZip)
+│   └── xlsx-parser.js   ← .xlsx → student data (SheetJS)
 ├── supabase/
-│   ├── schema.sql       ← tabel + RLS + RPC functions (jalankan di SQL Editor)
-│   └── seed.sql         ← data demo
-└── docs/                ← PRD, arsitektur, setup Supabase
+│   ├── schema.sql       ← tables + RLS + RPC functions (run in SQL Editor)
+│   └── seed.sql         ← demo data
+└── docs/                ← PRD, architecture, Supabase setup
 ```
 
-## Alur ujian
+## Exam Flow
 
-1. Guru upload data siswa (`.xlsx`: Nama, Nomor, Username, Password) di `guru.html`.
-2. Guru buat ujian dari bank soal (dengan **kode ujian**) — status masih `draft`.
-3. Admin buka tab **Ujian** di `admin.html` → klik **Aktifkan** → status jadi `aktif` dan
-   **satu token** (`TKN-XXXX`) dibuat untuk ujian itu (dipakai semua siswa).
-4. Siswa login di `index.html` (username + password + kode ujian), verifikasi data, masukkan
-   token, lalu mulai ujian. Login/mulai ditolak selama ujian belum aktif.
+1. The teacher uploads student data (`.xlsx`: Name, Number, Username, Password) in `guru.html`.
+2. The teacher creates an exam from the question bank (with an **exam code**) — status remains `draft`.
+3. The admin opens the **Exams** tab in `admin.html` → clicks **Activate** → status becomes `active` and
+   **one token** (`TKN-XXXX`) is generated for that exam (shared by all students).
+4. Students log in at `index.html` (username + password + exam code), verify their details, enter
+   the token, then start the exam. Login/start is blocked while the exam is not active.
 
-## Cara menambah / mengurangi fitur
+## Enabling / Disabling Features
 
-Semua fitur dikendalikan di `js/config.js` → `FEATURES`. Set `false` untuk menyembunyikan fitur;
-tambah fitur baru sebagai modul di `js/` lalu daftarkan aksinya di `js/api.js` (frontend)
-dan RPC function di `supabase/schema.sql` (backend).
+All features are controlled in `js/config.js` → `FEATURES`. Set to `false` to hide a feature;
+add new features as modules in `js/` and register their action in `js/api.js` (frontend)
+and an RPC function in `supabase/schema.sql` (backend).
 
-## Format soal (.docx)
+## Question Format (.docx)
 
-Soal bernomor (`1.`, `2.`, ...), opsi `A.`–`E.`, dan bagian **KUNCI JAWABAN** di akhir.
-Baris `KODE SOAL`, `JENJANG` (SD/SMP/SMA/SMK), dan `MAPEL` di awal dokumen menjadi identitas satu paket:
+Numbered questions (`1.`, `2.`, ...), options `A.`–`E.`, and a **ANSWER KEY** section at the end.
+The `KODE SOAL` (Question Code), `JENJANG` (Level: SD/SMP/SMA/SMK), and `MAPEL` (Subject) lines
+at the top of the document identify one question set:
 ```
 KODE SOAL: M-2026-001
 JENJANG: SMA
@@ -74,5 +73,6 @@ C. ...
 KUNCI JAWABAN:
 1. C
 ```
-Persamaan native Word (`Alt+=`) dikonversi otomatis OMML→LaTeX. Gambar disimpan, persamaan
-yang gagal dikonversi ditandai placeholder — guru perbaiki via edit soal di bank soal.
+Native Word equations (`Alt+=`) are automatically converted OMML→LaTeX. Images are preserved;
+equations that fail conversion are marked with a placeholder — the teacher fixes them via the
+question editor in the question bank.
